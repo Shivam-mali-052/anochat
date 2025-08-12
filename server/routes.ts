@@ -179,14 +179,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }));
       
       // Notify all other users in queue about updated queue size
-      for (const [clientUserId, client] of connectedClients.entries()) {
+      Array.from(connectedClients.entries()).forEach(([clientUserId, client]) => {
         if (clientUserId !== ws.userId && client.readyState === WebSocket.OPEN) {
           client.send(JSON.stringify({
             type: 'queue-update',
             queueSize: queueSize
           }));
         }
-      }
+      });
     }
   }
 

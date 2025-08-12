@@ -28,9 +28,12 @@ export function useSocket(userId?: string): UseSocketReturn {
   const connect = useCallback(() => {
     if (!userId) return;
 
+    // Use current page's protocol and host for WebSocket connection
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const host = window.location.host;
+    const wsUrl = `${protocol}//${host}/ws`;
     
+    console.log('Connecting to WebSocket:', wsUrl);
     const ws = new WebSocket(wsUrl);
 
     ws.onopen = () => {

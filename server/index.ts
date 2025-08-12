@@ -67,5 +67,12 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    log(`WebSocket server running on ws://0.0.0.0:${port}/ws`);
+    
+    // Log environment info for debugging
+    if (process.env.REPL_SLUG) {
+      log(`Running in Replit environment: ${process.env.REPL_SLUG}`);
+      log(`External URL: https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`);
+    }
   });
 })();

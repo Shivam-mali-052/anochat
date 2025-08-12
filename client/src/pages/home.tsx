@@ -6,6 +6,7 @@ import { CaptchaVerification } from '@/components/CaptchaVerification';
 import { ChatInterface } from '@/components/ChatInterface';
 import { ConnectionModal } from '@/components/ConnectionModal';
 import { ReportModal } from '@/components/ReportModal';
+import DiagnosticsPanel from '@/components/DiagnosticsPanel';
 import { useSocket } from '@/hooks/useSocket';
 import { useWebRTC } from '@/hooks/useWebRTC';
 import { useToast } from '@/hooks/use-toast';
@@ -267,6 +268,14 @@ export default function Home() {
         onClose={() => setShowReportModal(false)}
         onSubmit={handleSubmitReport}
       />
+
+      {/* Diagnostics Panel - only show in development */}
+      {process.env.NODE_ENV === 'development' && currentScreen === 'chat' && (
+        <DiagnosticsPanel 
+          connectionStatus={connectionStatus}
+          socket={socket}
+        />
+      )}
     </div>
   );
 }

@@ -88,6 +88,11 @@ export function WelcomeScreen({ onSelectMode, onShowSettings }: WelcomeScreenPro
             <span className="mr-2">⚙️</span>
             Preferences & Safety Settings
           </Button>
+          
+          <div className="text-center text-xs text-slate-500 dark:text-slate-400">
+            By using AnonChat, you agree to our community guidelines. 
+            <br />Be respectful and stay safe!
+          </div>
         </div>
       </div>
     </div>

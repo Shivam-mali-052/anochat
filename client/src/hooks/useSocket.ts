@@ -103,6 +103,16 @@ export function useSocket(userId?: string): UseSocketReturn {
             // Handle blocked message
             console.warn('Message blocked:', data.reason);
             break;
+            
+          case 'queue-update':
+            // Update queue size if we're currently in queue
+            if (connectionStatus.status === 'queued') {
+              setConnectionStatus(prev => ({
+                ...prev,
+                queueSize: data.queueSize
+              }));
+            }
+            break;
         }
       } catch (error) {
         console.error('Error parsing WebSocket message:', error);
@@ -183,7 +193,8 @@ export function useSocket(userId?: string): UseSocketReturn {
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({
         type: 'webrtc-signal',
-        ...signal
+        signalType: signal.type,
+        data: signal.data
       }));
     }
   }, [socket]);

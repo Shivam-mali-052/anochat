@@ -57,9 +57,15 @@ export function ConnectionModal({ isOpen, connectionStatus, onCancel }: Connecti
           </div>
           
           {/* Queue Info */}
-          {connectionStatus.queueSize !== undefined && (
+          {connectionStatus.queueSize !== undefined && connectionStatus.queueSize > 0 && (
             <div className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-              ~{connectionStatus.queueSize} people in queue
+              {connectionStatus.queueSize === 1 ? '1 person' : `${connectionStatus.queueSize} people`} waiting in queue
+            </div>
+          )}
+          
+          {connectionStatus.queueSize === 0 && (
+            <div className="text-sm text-green-600 dark:text-green-400 mb-6">
+              You're first in queue! Looking for someone to match with...
             </div>
           )}
           

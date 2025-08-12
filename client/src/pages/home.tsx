@@ -103,6 +103,7 @@ export default function Home() {
     },
     onSuccess: (user) => {
       setUserId(user.id);
+      setCurrentScreen('chat');
     },
     onError: () => {
       toast({
@@ -156,9 +157,7 @@ export default function Home() {
   };
 
   const handleCaptchaVerified = () => {
-    setCurrentScreen('chat');
-    
-    // Create user session
+    // Create user session first, then navigate to chat
     const sessionId = Date.now().toString() + Math.random().toString(36).substr(2, 9);
     createUserMutation.mutate(sessionId);
   };

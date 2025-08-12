@@ -62,9 +62,16 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
     const user: User = {
-      ...insertUser,
       id,
+      sessionId: insertUser.sessionId,
+      nickname: insertUser.nickname || null,
       isActive: true,
+      preferences: insertUser.preferences ? {
+        safeMode: insertUser.preferences.safeMode,
+        adultMode: insertUser.preferences.adultMode,
+        language: insertUser.preferences.language,
+        interests: [...insertUser.preferences.interests]
+      } : null,
       createdAt: new Date(),
     };
     this.users.set(id, user);
@@ -121,8 +128,11 @@ export class MemStorage implements IStorage {
   async createMessage(insertMessage: InsertMessage): Promise<Message> {
     const id = randomUUID();
     const message: Message = {
-      ...insertMessage,
       id,
+      sessionId: insertMessage.sessionId,
+      senderId: insertMessage.senderId,
+      content: insertMessage.content,
+      messageType: insertMessage.messageType || 'text',
       createdAt: new Date(),
     };
     
@@ -140,8 +150,12 @@ export class MemStorage implements IStorage {
   async createReport(insertReport: InsertReport): Promise<Report> {
     const id = randomUUID();
     const report: Report = {
-      ...insertReport,
       id,
+      reporterId: insertReport.reporterId,
+      reportedUserId: insertReport.reportedUserId,
+      sessionId: insertReport.sessionId || null,
+      reason: insertReport.reason,
+      details: insertReport.details || null,
       createdAt: new Date(),
     };
     this.reports.set(id, report);
@@ -187,10 +201,12 @@ export class MemStorage implements IStorage {
       if (preferences.adultMode !== entry.preferences.adultMode) continue;
       
       // Check for common interests (optional matching)
-      const hasCommonInterests = preferences.interests.length === 0 || 
-        entry.preferences.interests.length === 0 ||
-        preferences.interests.some((interest: string) => 
-          entry.preferences.interests.includes(interest)
+      const userInterests = preferences.interests || [];
+      const entryInterests = entry.preferences.interests || [];
+      const hasCommonInterests = userInterests.length === 0 || 
+        entryInterests.length === 0 ||
+        userInterests.some((interest: string) => 
+          entryInterests.includes(interest)
         );
       
       if (hasCommonInterests) {

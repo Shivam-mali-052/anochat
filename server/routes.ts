@@ -11,9 +11,9 @@ interface WebSocketClient extends WebSocket {
 }
 
 interface SignalingMessage {
-  type: 'offer' | 'answer' | 'ice-candidate';
+  signalType: 'offer' | 'answer' | 'ice-candidate';
   data: any;
-  targetUserId: string;
+  targetUserId?: string;
 }
 
 const connectedClients = new Map<string, WebSocketClient>();
@@ -177,6 +177,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         type: 'queue-joined',
         queueSize: queueSize
       }));
+      
+      // Notify all other users in queue about updated queue size
+      for (const [clientUserId, client] of connectedClients.entries()) {
+        if (clientUserId !== ws.userId && client.readyState === WebSocket.OPEN) {
+          client.send(JSON.stringify({
+            type: 'queue-update',
+            queueSize: queueSize
+          }));
+        }
+      }
     }
   }
 
@@ -278,7 +288,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }));
   }
 
-  async function handleWebRTCSignal(ws: WebSocketClient, message: SignalingMessage) {
+  async function handleWebRTCSignal(ws: WebSocketClient, message: any) {
     if (!ws.userId || !ws.sessionId) return;
     
     const session = await storage.getChatSession(ws.sessionId);
@@ -289,7 +299,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (partnerClient && partnerClient.readyState === WebSocket.OPEN) {
         partnerClient.send(JSON.stringify({
           type: 'webrtc-signal',
-          signalType: message.type,
+          signalType: message.signalType,
           data: message.data,
           fromUserId: ws.userId
         }));
